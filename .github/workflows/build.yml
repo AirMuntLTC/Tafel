@@ -1,0 +1,35 @@
+name: Tafel Fast Cached APK Build
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-tafel:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle with Caching
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-read-only: false
+
+      - name: Build Tafel Debug APK
+        run: gradle assembleDebug --build-cache --parallel --daemon
+
+      - name: Upload Tafel APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tafel-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
