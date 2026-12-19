@@ -69,7 +69,7 @@ fun TafelCanvasBubble(msg: TafelMsg) {
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
                     text = msg.body,
-                    fontSiz = 15.sp,
+                    fontSize = 15.sp,
                     color = TafelColors.TitlePrimary,
                     modifier = Modifier.weight(1f, fill = false)
                 )
