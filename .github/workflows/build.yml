@@ -1,4 +1,4 @@
-name: Tafel Fast Cached APK Build
+name: Tafel Fast Cached Android APK Build
 
 on:
   push:

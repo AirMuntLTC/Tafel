@@ -6,25 +6,25 @@ import android.os.Looper;
 
 public final class TafelDispatchEngine {
     static {
-        System.loadLibrary("tafel_engine");
+        System.loadLibrary("tafel_native");
     }
 
-    private static final HandlerThread WORKER_THREAD = new HandlerThread("TafelDispatchQueue");
-    private static final Handler WORKER_HANDLER;
-    private static final Handler UI_HANDLER = new Handler(Looper.getMainLooper());
+    private static final HandlerThread QUEUE = new HandlerThread("TafelBackgroundQueue");
+    private static final Handler WORKER;
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     static {
-        WORKER_THREAD.start();
-        WORKER_HANDLER = new Handler(WORKER_THREAD.getLooper());
+        QUEUE.start();
+        WORKER = new Handler(QUEUE.getLooper());
     }
 
-    public static native boolean nativeTextMatch(String source, String query);
+    public static native boolean nativeMatch(String text, String query);
 
-    public static void postWorker(Runnable r) {
-        WORKER_HANDLER.post(r);
+    public static void postWorker(Runnable task) {
+        WORKER.post(task);
     }
 
-    public static void postUI(Runnable r) {
-        UI_HANDLER.post(r);
+    public static void postUI(Runnable task) {
+        MAIN.post(task);
     }
 }
