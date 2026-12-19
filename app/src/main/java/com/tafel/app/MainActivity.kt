@@ -33,6 +33,19 @@ import com.tafel.app.ui.theme.TafelColors
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
+            val stack = android.util.Log.getStackTraceString(throwable)
+            runOnUiThread {
+                val tv = android.widget.TextView(this).apply {
+                    text = "TAFEL CRASH LOG:\n\n$stack"
+                    textSize = 12f
+                    setPadding(32, 64, 32, 32)
+                    setTextIsSelectable(true)
+                }
+                val scroll = android.widget.ScrollView(this).apply { addView(tv) }
+                setContentView(scroll)
+            }
+        }
         setContent {
             MaterialTheme(colorScheme = lightColorScheme(primary = TafelColors.ActionBarBlue, background = Color.White)) {
                 TafelHomeApp()
