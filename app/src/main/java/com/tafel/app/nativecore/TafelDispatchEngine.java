@@ -5,8 +5,15 @@ import android.os.HandlerThread;
 import android.os.Looper;
 
 public final class TafelDispatchEngine {
+    private static boolean nativeLoaded = false;
+
     static {
-        System.loadLibrary("tafel_native");
+        try {
+            System.loadLibrary("tafel_native");
+            nativeLoaded = true;
+        } catch (Throwable t) {
+            nativeLoaded = false;
+        }
     }
 
     private static final HandlerThread QUEUE = new HandlerThread("TafelBackgroundQueue");
@@ -18,7 +25,18 @@ public final class TafelDispatchEngine {
         WORKER = new Handler(QUEUE.getLooper());
     }
 
-    public static native boolean nativeMatch(String text, String query);
+    private static native boolean nativeMatch(String text, String query);
+
+    public static boolean match(String text, String query) {
+        if (query == null || query.isEmpty()) return true;
+        if (text == null) return false;
+        if (nativeLoaded) {
+            try {
+                return nativeMatch(text, query);
+            } catch (Throwable ignored) {}
+        }
+        return text.toLowerCase().contains(query.toLowerCase());
+    }
 
     public static void postWorker(Runnable task) {
         WORKER.post(task);

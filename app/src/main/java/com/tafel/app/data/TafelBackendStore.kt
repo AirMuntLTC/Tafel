@@ -13,7 +13,7 @@ data class TafelDialog(
     val preview: String,
     val time: String,
     val unread: Int,
-    val badgeColor: Long
+    val color: Long
 )
 
 data class TafelMsg(
@@ -57,9 +57,9 @@ object TafelBackendStore {
                 snapshot
             } else {
                 snapshot.filter {
-                    TafelDispatchEngine.nativeMatch(it.displayName, query) ||
-                    TafelDispatchEngine.nativeMatch(it.username, query) ||
-                    TafelDispatchEngine.nativeMatch(it.preview, query)
+                    TafelDispatchEngine.match(it.displayName, query) ||
+                    TafelDispatchEngine.match(it.username, query) ||
+                    TafelDispatchEngine.match(it.preview, query)
                 }
             }
             TafelDispatchEngine.postUI { onDone(matches) }
